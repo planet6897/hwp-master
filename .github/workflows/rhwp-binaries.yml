@@ -18,6 +18,7 @@ name: rhwp binaries
 # devel 이 main 과 다르면(진행 중인 작업이 있으면) 그 작업이 함께 머지되지 않게 main 에서 딴
 # auto/rhwp-<커밋> 브랜치로 PR 을 올린다. 테스트가 실패하면 커밋·PR 없이 실패로 끝난다.
 # macOS 러너를 잡지 못해 작업이 취소되면 rhwp-binaries-retry.yml 이 그 작업만 다시 돌린다.
+# 끝으로 prune 작업이 tools/prune_rhwp_releases.py 로 rhwp-* Release 를 최근 3개(와 main 이 고정한 태그)만 남기고 지운다.
 # 저장소 설정 "Allow GitHub Actions to create and approve pull requests" 가 켜져 있어야 한다.
 #
 # Release 태그는 rhwp-<rhwp 버전>-<커밋 7자리> 이다. hwp-master 자체 버전 태그(v*)와 섞지 않는다.
@@ -447,3 +448,31 @@ jobs:
           else
             git push origin --delete "$branch"
           fi
+
+  # Release 를 최근 3개만 남긴다. update 뒤에 돌아 main 이 고정한 태그(rhwp_release.json)를 읽고,
+  # 그 태그는 최근 3개에 들지 않아도 지우지 않는다. update 가 실패해도 이전 고정 태그는 남는다.
+  prune:
+    name: Prune old releases
+    needs: [resolve, release, update]
+    if: >-
+      !cancelled() && needs.resolve.result == 'success'
+      && (github.event_name == 'schedule' || inputs.publish)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Delete releases older than the latest 3
+        shell: bash
+        run: python3 tools/prune_rhwp_releases.py --keep 3 | tee -a "$GITHUB_STEP_SUMMARY"
