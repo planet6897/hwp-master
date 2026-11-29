@@ -467,12 +467,15 @@ gh workflow run rhwp-binaries.yml -f rhwp_ref=<커밋>   # 특정 브랜치·커
 python3 tools/update_rhwp_release.py                  # 최근 Release 를 rhwp_release.json·README 에 반영
 python3 skills/hwp-master/scripts/install_rhwp.py     # 새 바이너리 설치·SHA-256 대조
 python3 -m unittest discover -s tests                 # 모두 통과해야 PR 로 올린다
+python3 tools/prune_rhwp_releases.py --dry-run       # 최근 3개(와 고정 태그) 밖의 rhwp-* Release·태그 목록 (빼면 지움)
 ```
 
 - **자동 배포:** 워크플로가 매일 06:17(KST)에 스스로 돌아 devel 에 새 커밋이 있으면 빌드·Release 하고,
   `rhwp_release.json`·README 를 맞춘 뒤 새 바이너리로 전체 테스트와 `eval_extract.py` 를 돌립니다. 통과하면
   `devel` → `main` PR 을 열어 머지합니다(`devel` 이 `main` 과 다르면 `auto/rhwp-<커밋>` 브랜치로). 실패하면 아무것도 올리지 않습니다.
   위 명령은 손으로 할 때 쓰고, `gh workflow run` 만 해도 반영·PR·머지까지 합니다(`-f update=false` 로 끔).
+- **Release 정리:** 끝으로 `prune` 작업이 rhwp-* Release 를 최근 3개만 남기고 태그와 함께 지웁니다.
+  `rhwp_release.json` 이 고정한 태그는 3개 밖이어도 남깁니다. 오래된 hwp-master 사본은 `update.py --apply` 로 받아야 설치됩니다.
 - 워크플로는 먼저 브랜치를 커밋 SHA 하나로 고정합니다. 그래서 모든 플랫폼이 같은 커밋을 빌드합니다.
 - 그 커밋의 Release 가 이미 있으면 멈춥니다.
 - 각 압축 파일은 새 폴더에 풀어 다음을 돌려 봅니다.
@@ -519,7 +522,7 @@ python3 -m unittest discover -s tests                 # 모두 통과해야 PR �
 
 ```
 skills/hwp-master/   SKILL.md, references/, workflows/, scripts/, templates/, rhwp_release.json
-tools/               관리자 도구 (update_rhwp_release.py)
+tools/               관리자 도구 (update_rhwp_release.py, prune_rhwp_releases.py)
 docs/                사용 설명서·계획 문서
 examples/            예제 결과물
 tests/               자동 테스트 (python3 -m unittest discover -s tests)
