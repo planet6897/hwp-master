@@ -34,6 +34,12 @@ class PruneTest(unittest.TestCase):
         self.assertEqual(drop, ["rhwp-0.9.0-bbbbbbb"])
         self.assertFalse(any(t.startswith("v") for t in drop + orphans))
 
+    def test_keeps_recent_within_min_days(self):
+        now = prune.dt.datetime(2026, 11, 30, tzinfo=prune.dt.timezone.utc)
+        kept, drop, _ = prune.plan(RELEASES, TAGS, "rhwp-0.9.1-eeeeeee", 3, min_days=29, now=now)  # 기준 11-01 00:00: 같은 시각(aaa)은 지운다
+        self.assertEqual(kept[3:], ["rhwp-0.9.0-bbbbbbb"])
+        self.assertEqual(drop, ["rhwp-0.9.0-aaaaaaa"])
+
     def test_rejects_zero(self):
         with self.assertRaises(SystemExit):
             prune.plan(RELEASES, TAGS, "rhwp-0.9.1-eeeeeee", 0)

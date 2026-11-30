@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -119,8 +120,14 @@ def _download(lock: dict, asset: str, dest: Path) -> str:
     try:
         with urllib.request.urlopen(url, timeout=120) as resp, open(dest, "wb") as f:
             shutil.copyfileobj(resp, f)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise RuntimeError(f"고정된 Release {lock['tag']} 를 찾지 못했습니다({url}). 오래된 Release 는 정리되므로 "
+                               "`python3 skills/hwp-master/scripts/update.py --apply` 로 hwp-master 를 최신으로 받은 뒤 "
+                               "다시 설치하세요. 비공개 저장소라면 `gh auth login` 도 확인하세요.")
+        raise RuntimeError(f"받지 못했습니다: {url} (HTTP {exc.code}). 비공개 저장소면 `gh auth login` 뒤 다시 실행하세요.")
     except OSError as exc:
-        raise RuntimeError(f"받지 못했습니다: {url} ({exc}). 비공개 저장소면 `gh auth login` 뒤 다시 실행하세요.")
+        raise RuntimeError(f"받지 못했습니다: {url} ({exc}). 네트워크를 확인한 뒤 다시 실행하세요.")
     return "https"
 
 
