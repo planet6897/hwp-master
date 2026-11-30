@@ -1,0 +1,44 @@
+name: tests
+
+# PR·main push 마다 hwp-master 전체 테스트를 세 OS 에서 돌린다.
+# 배포 rhwp 바이너리(rhwp_release.json 고정 태그)를 install_rhwp.py 로 받아 SHA-256 을 확인한 뒤 쓴다.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unittest:
+    name: unittest (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install rhwp binary
+        shell: bash
+        run: |
+          python3 skills/hwp-master/scripts/install_rhwp.py
+          python3 skills/hwp-master/scripts/rhwp_locate.py
+
+      - name: Run tests
+        shell: bash
+        run: python3 -m unittest discover -s tests

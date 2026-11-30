@@ -84,6 +84,13 @@ class ExtractTest(unittest.TestCase):
                     install_rhwp.install(Path(tmp) / "dest")
             self.assertFalse((Path(tmp) / "dest").exists(), "검증 전에는 설치 폴더를 만들지 않는다")
 
+    def test_missing_release_points_to_update(self):
+        lock = {"repo": "o/r", "tag": "rhwp-0.0.0-abcdef0"}
+        err = install_rhwp.urllib.error.HTTPError("u", 404, "Not Found", None, None)
+        with tempfile.TemporaryDirectory() as tmp,                 mock.patch.object(install_rhwp.shutil, "which", return_value=None),                 mock.patch.object(install_rhwp.urllib.request, "urlopen", side_effect=err):
+            with self.assertRaisesRegex(RuntimeError, "update.py --apply"):
+                install_rhwp._download(lock, "a.zip", Path(tmp) / "a.zip")
+
 
 if __name__ == "__main__":
     unittest.main()
