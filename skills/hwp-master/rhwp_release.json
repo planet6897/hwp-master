@@ -1,14 +1,14 @@
 {
   "repo": "planet6897/hwp-master",
-  "tag": "rhwp-0.9.3-adede3b",
+  "tag": "rhwp-0.9.3-ff5b9c3",
   "rhwp_version": "0.9.3",
-  "rhwp_commit": "adede3b2e72041c49a80a5094a4b6f90fd89b4f8",
+  "rhwp_commit": "ff5b9c38c8449916b8a9e60c723f536a2de2f7c0",
   "features": [],
   "assets": {
-    "rhwp-0.9.3-adede3b-linux-x86_64-glibc2.28.tar.gz": "89263d1e0910ab234a1c374468c5cebb9ee30c7175ebac0362c43f20bd63d9ba",
-    "rhwp-0.9.3-adede3b-linux-x86_64-glibc2.35.tar.gz": "b13f72899ebb8162bcc40d2568a1e1de7d2b27f92199f3b4b0650431a20ff6ed",
-    "rhwp-0.9.3-adede3b-macos-aarch64.tar.gz": "b28ad011f6babbd3a84ac1d89a31fe9f4b36ad148bf7617ee1167bc81015cc72",
-    "rhwp-0.9.3-adede3b-macos-x86_64.tar.gz": "1da9e1fc7275e1f80db673815a0c072e61e5903ea9c954acd4a5d9eafc81eb72",
-    "rhwp-0.9.3-adede3b-windows-x86_64.zip": "8a94626896310f03a9281090842e2bf93b1180df4f453e32028c43683a25a35e"
+    "rhwp-0.9.3-ff5b9c3-linux-x86_64-glibc2.28.tar.gz": "dd421333e71795bbf6cb1c09fec60ad1e0460440a9d7aaf13c74aa056e9f82a9",
+    "rhwp-0.9.3-ff5b9c3-linux-x86_64-glibc2.35.tar.gz": "5f02a94db022880a2e47c43b4e5956f037cebc430fd94fb5d4dceb38facf3487",
+    "rhwp-0.9.3-ff5b9c3-macos-aarch64.tar.gz": "317f556a0522f2cc2636e6cba39744d0020f8a04550d86e0d6bc2aeacb79c01d",
+    "rhwp-0.9.3-ff5b9c3-macos-x86_64.tar.gz": "01e9983a16dedba2ce2f4fa68fcc9dac773c0e54013d52eee24baa33e751553f",
+    "rhwp-0.9.3-ff5b9c3-windows-x86_64.zip": "d2a8870765207e8ecc0add4fedf0579a2ef73469cfb0575c9742a4d13338b80f"
   }
 }
